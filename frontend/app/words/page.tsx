@@ -2,17 +2,17 @@
 
 import { Button } from "@/components/ui/button";
 import { useEffect, useState } from "react";
-import { api, ApiError, type Entry } from "../api";
+import { api, ApiError, type Entry, type EntryView } from "../api";
 import { Field } from "../field";
 
 export default function EntriesPage() {
-  const [entries, setEntries] = useState<Entry[]>();
+  const [entries, setEntries] = useState<EntryView[]>();
   const [fields, setFields] = useState<Record<string, string>>({});
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
-    api<Entry[]>("/entries")
+    api<EntryView[]>("/entries")
       .then(setEntries)
       .catch((err: Error) => setError(err.message));
   }, []);
@@ -30,7 +30,7 @@ export default function EntriesPage() {
         translation: values.translation,
         examples: values.example ? [{ text: values.example }] : [],
       });
-      setEntries((current) => [entry, ...(current ?? [])]);
+      setEntries((current) => [{ entry, shared: false }, ...(current ?? [])]);
       form.reset();
       (form.elements.namedItem("term") as HTMLInputElement).focus();
     } catch (err) {
@@ -40,12 +40,14 @@ export default function EntriesPage() {
     setBusy(false);
   }
 
-  async function remove({ id, term }: Entry) {
+  async function remove({ entry, shared }: EntryView) {
+    if (shared) return;
+    const { id, term } = entry;
     if (!confirm(`Xoá “${term}” cùng lịch sử ôn tập?`)) return;
     setError("");
     try {
       await api(`/entries/${encodeURIComponent(id)}`, "DELETE");
-      setEntries((current) => current?.filter((entry) => entry.id !== id));
+      setEntries((current) => current?.filter((item) => item.entry.id !== id));
     } catch (err) {
       setError((err as Error).message);
     }
@@ -71,23 +73,26 @@ export default function EntriesPage() {
         <section>
           <h2 className="font-semibold">Danh sách ({entries.length})</h2>
           <ul className="divide-y divide-border">
-            {entries.map((entry) => (
-              <li key={entry.id} className="flex items-center gap-3 py-3">
+            {entries.map((item) => (
+              <li key={item.entry.id} className="flex items-center gap-3 py-3">
                 <div className="min-w-0 flex-1 break-words">
                   <p>
                     <span lang="en" className="font-semibold">
-                      {entry.term}
+                      {item.entry.term}
                     </span>{" "}
+                    {item.shared && <span className="text-xs text-muted-foreground">Dùng chung</span>}
                   </p>
-                  <p className="text-sm">{entry.translation}</p>
+                  <p className="text-sm">{item.entry.translation}</p>
                 </div>
-                <Button
-                  variant="destructive"
-                  onClick={() => remove(entry)}
-                  aria-label={`Xoá ${entry.term}`}
-                >
-                  Xoá
-                </Button>
+                {!item.shared && (
+                  <Button
+                    variant="destructive"
+                    onClick={() => remove(item)}
+                    aria-label={`Xoá ${item.entry.term}`}
+                  >
+                    Xoá
+                  </Button>
+                )}
               </li>
             ))}
           </ul>

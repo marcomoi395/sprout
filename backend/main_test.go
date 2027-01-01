@@ -140,7 +140,7 @@ func TestAPI(t *testing.T) {
 	}
 
 	// Another user can neither see, answer nor delete it.
-	var entries []entry
+	var entries []entryView
 	an.want(200, binh.do("GET", "/api/entries", "", nil, &entries))
 	if len(entries) != 0 {
 		t.Fatal("leaked another user's entries")
@@ -294,18 +294,18 @@ func TestUpgradePreservesEntriesAndDowngradeRestoresWords(t *testing.T) {
 	an := newClient(t, srv)
 	an.want(204, an.send("POST", "/api/login", `{"email":"a@example.com","password":"correct horse"}`, nil))
 
-	var entries []entry
+	var entries []entryView
 	an.want(200, an.do("GET", "/api/entries", "", nil, &entries))
 	if len(entries) != 22 {
 		t.Fatalf("upgrade returned %d entries, want 22", len(entries))
 	}
-	if entries[0].Term != "review due" || entries[1].Term != "new21" || entries[0].SchemaVersion != 1 || entries[0].ID == "" {
+	if entries[0].Entry.Term != "review due" || entries[1].Entry.Term != "new21" || entries[0].Entry.SchemaVersion != 1 || entries[0].Entry.ID == "" {
 		t.Fatalf("upgrade changed entry order or contract shape: first=%+v second=%+v", entries[0], entries[1])
 	}
 	var migrated entry
 	for _, got := range entries {
-		if got.Term == "new1" {
-			migrated = got
+		if got.Entry.Term == "new1" {
+			migrated = got.Entry
 		}
 	}
 	if migrated.ID != "1" || migrated.Translation != "bản dịch" || len(migrated.Examples) != 1 || migrated.Examples[0].Text != "example 1" {
