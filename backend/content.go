@@ -34,7 +34,7 @@ func saveSharedEntry(ctx context.Context, db *pgxpool.Pool, raw []byte, mediaRoo
 	if in.Source.License != nil {
 		license = strings.TrimSpace(*in.Source.License)
 	}
-	if license == "" || strings.EqualFold(license, "unknown") || strings.EqualFold(license, "private") {
+	if license != "CC0-1.0" {
 		return errors.New("entry source.license must allow publication")
 	}
 	if err := validateEntryMedia(in, mediaRoot); err != nil {
@@ -110,17 +110,28 @@ func validateEntryMedia(in entry, mediaRoot string) error {
 		if err := json.Unmarshal(field.data, &media); err != nil {
 			return fmt.Errorf("entry %s is invalid: %w", field.name, err)
 		}
-		content, err := readLocalMedia(mediaRoot, media.Path)
-		if err != nil {
+		if err := validateLocalMedia(mediaRoot, media, field.name); err != nil {
 			return fmt.Errorf("entry %s %q: %w", field.name, media.Path, err)
 		}
-		digest := sha256.Sum256(content)
-		if got := hex.EncodeToString(digest[:]); got != media.SHA256 {
-			return fmt.Errorf("entry %s %q has SHA-256 %s, want %s", field.name, media.Path, got, media.SHA256)
-		}
-		if got := mimetype.Detect(content).String(); got != media.MediaType {
-			return fmt.Errorf("entry %s %q has media type %s, want %s", field.name, media.Path, got, media.MediaType)
-		}
+	}
+	return nil
+}
+
+func validateLocalMedia(mediaRoot string, media entryMedia, expectedKind string) error {
+	content, err := readLocalMedia(mediaRoot, media.Path)
+	if err != nil {
+		return err
+	}
+	digest := sha256.Sum256(content)
+	if got := hex.EncodeToString(digest[:]); got != media.SHA256 {
+		return fmt.Errorf("has SHA-256 %s, want %s", got, media.SHA256)
+	}
+	got := mimetype.Detect(content).String()
+	if got != media.MediaType {
+		return fmt.Errorf("has media type %s, want %s", got, media.MediaType)
+	}
+	if !strings.HasPrefix(got, expectedKind+"/") {
+		return fmt.Errorf("has media type %s, want %s media", got, expectedKind)
 	}
 	return nil
 }

@@ -2,9 +2,12 @@ package main
 
 import (
 	"context"
+	"crypto/sha256"
+	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"os"
+	"path/filepath"
 	"reflect"
 	"strings"
 	"testing"
@@ -262,3 +265,27 @@ func TestQuestionExamplePlaceholderIsNarrow(t *testing.T) {
 }
 
 func ptr[T any](value T) *T { return &value }
+
+func TestQuestionAudioStimulusRejectsImageMedia(t *testing.T) {
+	a := newTestApp(t)
+	mediaRoot := t.TempDir()
+	path := filepath.Join(mediaRoot, "media", "pixel.dat")
+	if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil {
+		t.Fatal(err)
+	}
+	image := []byte("\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR\x00\x00\x00\x01\x00\x00\x00\x01\x08\x06\x00\x00\x00\x1f\x15\xc4\x89")
+	if err := os.WriteFile(path, image, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	digest := sha256.Sum256(image)
+	raw, err := os.ReadFile("../docs/contracts/examples/question.v2.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	raw = []byte(strings.Replace(string(raw), `"media/t01-032.mp3"`, `"media/pixel.dat"`, 1))
+	raw = []byte(strings.Replace(string(raw), `"audio/mpeg"`, `"image/png"`, 1))
+	raw = []byte(strings.Replace(string(raw), strings.Repeat("0", 64), hex.EncodeToString(digest[:]), 1))
+	if err := saveQuestionSet(context.Background(), a.db, raw, mediaRoot); err == nil || !strings.Contains(err.Error(), "audio") {
+		t.Fatalf("image media was accepted as an audio stimulus: %v", err)
+	}
+}
