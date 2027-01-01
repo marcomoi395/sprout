@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "5f85f469-5699-440f-bbab-38ec58eb520f",
+  "term": "acquire",
+  "pos": ["v"],
+  "ipa": "əˈkwaɪə",
+  "translation": "đạt được, thu được",
+  "definition": "to get or obtain something",
+  "examples": [
+    { "text": "She acquired new skills at work.", "translation": "Cô ấy học được kỹ năng mới ở chỗ làm." }
+  ],
+  "audio": {
+    "path": "media/acquire.mp3",
+    "mediaType": "audio/mpeg",
+    "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+  },
+  "image": null,
+  "source": { "collection": "600-toeic", "topic": "GeneralBussiness", "license": "unknown" },
+  "tags": []
+}

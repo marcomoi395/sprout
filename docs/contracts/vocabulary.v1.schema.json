@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Vocabulary entry, version 1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "id", "term", "translation", "source"],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "id": { "type": "string", "minLength": 1 },
+    "term": { "type": "string", "minLength": 1, "maxLength": 200 },
+    "pos": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "enum": ["n", "v", "adj", "adv", "prep", "conj", "pron", "det", "interj"] }
+    },
+    "ipa": { "type": "string" },
+    "translation": { "type": "string", "minLength": 1, "maxLength": 1000 },
+    "definition": { "type": "string" },
+    "examples": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["text"],
+        "properties": {
+          "text": { "type": "string", "minLength": 1, "maxLength": 1000 },
+          "translation": { "type": "string" }
+        }
+      }
+    },
+    "audio": { "anyOf": [{ "$ref": "#/$defs/media" }, { "type": "null" }] },
+    "image": { "anyOf": [{ "$ref": "#/$defs/media" }, { "type": "null" }] },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["collection"],
+      "properties": {
+        "collection": { "type": "string", "minLength": 1 },
+        "topic": { "type": "string", "minLength": 1 },
+        "license": { "type": "string", "minLength": 1 }
+      }
+    },
+    "tags": { "type": "array", "items": { "type": "string" } }
+  },
+  "$defs": {
+    "media": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path", "mediaType", "sha256"],
+      "properties": {
+        "path": { "type": "string", "pattern": "^(?!/)(?!.*\\.\\.)(?!.*://).+$" },
+        "mediaType": { "type": "string", "pattern": "^(audio|image)/[a-z0-9.+-]+$" },
+        "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+      }
+    }
+  }
+}
