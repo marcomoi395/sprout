@@ -4,8 +4,10 @@ export type Entry = {
   term: string;
   translation: string;
   examples?: { text: string; translation?: string }[];
-  source: { collection: string };
+  source: { collection: string; topic?: string; license?: string };
 };
+
+export type EntryView = { entry: Entry; shared: boolean };
 
 export class ApiError extends Error {
   constructor(
