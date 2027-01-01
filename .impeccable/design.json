@@ -1,0 +1,248 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2027-01-01T09:08:11+00:00",
+  "title": "Design System: Sprout",
+  "extensions": {
+    "colorMeta": {
+      "primary": {
+        "role": "primary",
+        "displayName": "Ink",
+        "canonical": "oklch(0.205 0 0)",
+        "tonalRamp": [
+          "oklch(0.145 0 0)",
+          "oklch(0.205 0 0)",
+          "oklch(0.269 0 0)",
+          "oklch(0.371 0 0)",
+          "oklch(0.556 0 0)",
+          "oklch(0.708 0 0)",
+          "oklch(0.922 0 0)",
+          "oklch(0.985 0 0)"
+        ]
+      },
+      "background": {
+        "role": "neutral",
+        "displayName": "Paper",
+        "canonical": "oklch(1 0 0)",
+        "tonalRamp": [
+          "oklch(0.145 0 0)",
+          "oklch(0.205 0 0)",
+          "oklch(0.269 0 0)",
+          "oklch(0.371 0 0)",
+          "oklch(0.556 0 0)",
+          "oklch(0.708 0 0)",
+          "oklch(0.922 0 0)",
+          "oklch(0.985 0 0)"
+        ]
+      },
+      "foreground": {
+        "role": "neutral",
+        "displayName": "Foreground",
+        "canonical": "oklch(0.145 0 0)",
+        "tonalRamp": [
+          "oklch(0.145 0 0)",
+          "oklch(0.205 0 0)",
+          "oklch(0.269 0 0)",
+          "oklch(0.371 0 0)",
+          "oklch(0.556 0 0)",
+          "oklch(0.708 0 0)",
+          "oklch(0.922 0 0)",
+          "oklch(0.985 0 0)"
+        ]
+      },
+      "muted-foreground": {
+        "role": "neutral",
+        "displayName": "Muted Grey",
+        "canonical": "oklch(0.556 0 0)",
+        "tonalRamp": [
+          "oklch(0.145 0 0)",
+          "oklch(0.205 0 0)",
+          "oklch(0.269 0 0)",
+          "oklch(0.371 0 0)",
+          "oklch(0.556 0 0)",
+          "oklch(0.708 0 0)",
+          "oklch(0.922 0 0)",
+          "oklch(0.985 0 0)"
+        ]
+      },
+      "border": {
+        "role": "neutral",
+        "displayName": "Hairline",
+        "canonical": "oklch(0.922 0 0)",
+        "tonalRamp": [
+          "oklch(0.145 0 0)",
+          "oklch(0.205 0 0)",
+          "oklch(0.269 0 0)",
+          "oklch(0.371 0 0)",
+          "oklch(0.556 0 0)",
+          "oklch(0.708 0 0)",
+          "oklch(0.922 0 0)",
+          "oklch(0.985 0 0)"
+        ]
+      },
+      "ring": {
+        "role": "neutral",
+        "displayName": "Focus Grey",
+        "canonical": "oklch(0.708 0 0)",
+        "tonalRamp": [
+          "oklch(0.145 0 0)",
+          "oklch(0.205 0 0)",
+          "oklch(0.269 0 0)",
+          "oklch(0.371 0 0)",
+          "oklch(0.556 0 0)",
+          "oklch(0.708 0 0)",
+          "oklch(0.922 0 0)",
+          "oklch(0.985 0 0)"
+        ]
+      },
+      "destructive": {
+        "role": "destructive",
+        "displayName": "Alarm Red",
+        "canonical": "oklch(0.577 0.245 27.325)",
+        "tonalRamp": [
+          "oklch(0.25 0.1 27)",
+          "oklch(0.35 0.16 27)",
+          "oklch(0.45 0.2 27)",
+          "oklch(0.577 0.245 27.325)",
+          "oklch(0.65 0.2 27)",
+          "oklch(0.75 0.14 27)",
+          "oklch(0.85 0.07 27)",
+          "oklch(0.95 0.02 27)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "The English word under review only."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Page headings."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Inputs and running text."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Buttons, field labels, navigation."
+      }
+    },
+    "shadows": [],
+    "motion": [
+      {
+        "name": "ease-standard",
+        "value": "cubic-bezier(0.4, 0, 0.2, 1)",
+        "purpose": "Default transition for buttons and inputs, 150ms (Tailwind transition-all)."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "md",
+        "value": "48rem"
+      }
+    ],
+    "focus": {
+      "ring": "3px solid oklch(0.708 0 0 / 50%)",
+      "invalid": "3px solid oklch(0.577 0.245 27.325 / 20%)"
+    }
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Main action of a form or the reveal step.",
+      "html": "<button class=\"ds-btn-primary\">Hiện đáp án</button>",
+      "css": ".ds-btn-primary { font-family:'Be Vietnam Pro',sans-serif;font-size:0.875rem;font-weight:600;line-height:1.25;height:2.5rem;padding:0 0.625rem;border-radius:0.625rem;border:1px solid transparent;cursor:pointer;transition:all 150ms cubic-bezier(0.4,0,0.2,1); background: oklch(0.205 0 0); color: oklch(0.985 0 0); } .ds-btn-primary:hover { background: oklch(0.205 0 0 / 80%); } .ds-btn-primary:active { transform: translateY(1px); } .ds-btn-primary:focus-visible { outline: none; border-color: oklch(0.708 0 0); box-shadow: 0 0 0 3px oklch(0.708 0 0 / 50%); } .ds-btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }"
+    },
+    {
+      "name": "Ghost Button",
+      "kind": "button",
+      "refersTo": "button-ghost",
+      "description": "Secondary action in navigation, such as sign-out.",
+      "html": "<button class=\"ds-btn-ghost\">Đăng xuất</button>",
+      "css": ".ds-btn-ghost { font-family:'Be Vietnam Pro',sans-serif;font-size:0.875rem;font-weight:600;line-height:1.25;height:2.5rem;padding:0 0.625rem;border-radius:0.625rem;border:1px solid transparent;cursor:pointer;transition:all 150ms cubic-bezier(0.4,0,0.2,1); background: transparent; color: oklch(0.145 0 0); } .ds-btn-ghost:hover { background: oklch(0.97 0 0); } .ds-btn-ghost:focus-visible { outline: none; border-color: oklch(0.708 0 0); box-shadow: 0 0 0 3px oklch(0.708 0 0 / 50%); }"
+    },
+    {
+      "name": "Destructive Button",
+      "kind": "button",
+      "refersTo": "button-destructive",
+      "description": "Delete a word from the list.",
+      "html": "<button class=\"ds-btn-destructive\">Xoá</button>",
+      "css": ".ds-btn-destructive { font-family:'Be Vietnam Pro',sans-serif;font-size:0.875rem;font-weight:600;line-height:1.25;height:2.5rem;padding:0 0.625rem;border-radius:0.625rem;border:1px solid transparent;cursor:pointer;transition:all 150ms cubic-bezier(0.4,0,0.2,1); background: oklch(0.577 0.245 27.325 / 10%); color: oklch(0.577 0.245 27.325); } .ds-btn-destructive:hover { background: oklch(0.577 0.245 27.325 / 20%); }"
+    },
+    {
+      "name": "Input",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Single-line text field with a label above it.",
+      "html": "<label class=\"ds-field\"><span class=\"ds-label\">Email</span><input class=\"ds-input\" placeholder=\"you@example.com\"></label>",
+      "css": ".ds-field { display: flex; flex-direction: column; gap: 0.5rem; font: 600 0.875rem/1.25 'Be Vietnam Pro', sans-serif; color: oklch(0.145 0 0); } .ds-input { height: 2.5rem; width: 100%; padding: 0 0.625rem; border-radius: 0.625rem; border: 1px solid oklch(0.922 0 0); background: transparent; color: oklch(0.145 0 0); font: 400 1rem/1.5 'Be Vietnam Pro', sans-serif; transition: all 150ms cubic-bezier(0.4,0,0.2,1); } .ds-input::placeholder { color: oklch(0.556 0 0); } .ds-input:focus-visible { outline: none; border-color: oklch(0.708 0 0); box-shadow: 0 0 0 3px oklch(0.708 0 0 / 50%); } .ds-input[aria-invalid=true] { border-color: oklch(0.577 0.245 27.325); box-shadow: 0 0 0 3px oklch(0.577 0.245 27.325 / 20%); }"
+    },
+    {
+      "name": "Review Card",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "Holds the word under review and, after reveal, its meaning.",
+      "html": "<div class=\"ds-card\"><h1 class=\"ds-display\" lang=\"en\">reimbursement</h1><p class=\"ds-meaning\">sự hoàn trả chi phí</p></div>",
+      "css": ".ds-card { display: flex; flex-direction: column; justify-content: center; gap: 1rem; min-height: 13rem; padding: 1.5rem; border-radius: 0.875rem; border: 1px solid oklch(0.922 0 0); background: oklch(1 0 0); color: oklch(0.145 0 0); text-align: center; } .ds-display { font: 600 2.25rem/1.11 'Be Vietnam Pro', sans-serif; margin: 0; } .ds-meaning { font: 400 1.25rem/1.5 'Be Vietnam Pro', sans-serif; margin: 0; }"
+    },
+    {
+      "name": "Rating Button",
+      "kind": "button",
+      "refersTo": "button-rating",
+      "description": "One of four answers on the review screen. Colour is the rating (red, amber, green, blue).",
+      "html": "<button class=\"ds-rate\"><span class=\"ds-rate-name\">Được</span><span class=\"ds-rate-interval\">3 ngày</span></button>",
+      "css": ".ds-rate { display: flex; flex-direction: column; align-items: center; gap: 0; padding: 0.5rem 0.625rem; border-radius: 0.625rem; border: 1px solid transparent; background: oklch(0.448 0.119 151.328); color: #fff; font-family: 'Be Vietnam Pro', sans-serif; cursor: pointer; transition: all 150ms cubic-bezier(0.4,0,0.2,1); } .ds-rate:hover { background: oklch(0.527 0.154 150.069 / 85%); } .ds-rate:focus-visible { outline: none; box-shadow: 0 0 0 3px oklch(0.708 0 0 / 50%); } .ds-rate:disabled { opacity: 0.5; cursor: not-allowed; } .ds-rate-name { font-weight: 600; font-size: 0.875rem; } .ds-rate-interval { font-size: 0.75rem; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Quiet Flashcard",
+    "overview": "Sprout is a desk with one card on it. Nothing decorates the page, because the only thing the learner should notice is the English word and the decision they make about it. The interface stays monochrome and near-flat, so the four rating buttons are the only colour in view when a card is answered.\n\nThe system comes from the shadcn/ui neutral theme. Surfaces are separated by a 1px hairline, not by shadow. Type carries the hierarchy, and the word under review is the largest thing on the page.",
+    "keyCharacteristics": [
+      "Neutral only: near-black ink on white, or near-white on near-black in dark mode.",
+      "Flat: no shadows; borders and tonal fills define every surface.",
+      "One narrow column (36rem), built for a phone first.",
+      "Be Vietnam Pro throughout, with Vietnamese diacritics rendered cleanly."
+    ],
+    "rules": [
+      {
+        "name": "The Neutral Ink Rule",
+        "body": "UI chrome is achromatic. Colour is reserved for the four rating buttons, which encode meaning.",
+        "section": "colors"
+      },
+      {
+        "name": "The One Red Rule",
+        "body": "Red means error or deletion only. It never decorates.",
+        "section": "colors"
+      },
+      {
+        "name": "The Hairline Rule",
+        "body": "A surface is separated by a 1px border in `border`, never by a shadow.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do keep the word under review as the largest element on the screen (36px, weight 600).",
+      "Do keep every interactive control at least 2.5rem tall.",
+      "Do use the `primary` ink fill for exactly one main action per screen.",
+      "Do separate surfaces with a 1px `border` line, not a shadow.",
+      "Do mark English text with `lang=\"en\"`.",
+      "Do keep the four rating colours as the only chromatic elements on the review screen."
+    ],
+    "donts": [
+      "Don't add shadows or gradients to cards, buttons or inputs.",
+      "Don't introduce a new accent colour. The neutral palette plus the four ratings is the whole palette.",
+      "Don't use red for anything other than errors and deletion.",
+      "Don't set text smaller than 12px.",
+      "Don't replace Be Vietnam Pro with a system face.",
+      "Don't make the review card wider than the 36rem column."
+    ]
+  },
+  "designMdFingerprint": {
+    "algorithm": "sha256",
+    "normalization": "lf-v1",
+    "digest": "880654de18f73b415275c658e28e89b5b77ad6381cb6b08fa926f1f7270a1074"
+  }
+}
