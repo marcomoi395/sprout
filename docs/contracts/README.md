@@ -23,6 +23,7 @@ Question version 1 was a draft and was never used. The decision to keep our own 
 - `translation` and `explanation` are Vietnamese.
 - Media is a local file: `path` is relative to the media root, `mediaType` comes from the file's content (not its extension), and `sha256` is the hash of the file.
 - Content never contains study progress ([ADR 0002](../adr/0002-progress-outside-content.md)).
+- Shared entries have no owner; private entries belong to one learner ([ADR 0003](../adr/0003-entry-ownership.md)). Ownership is storage metadata, not a contract field.
 - Record where content came from in `source`. Publish only content whose license allows it.
 - Validate against the schema and the rules below before saving. Reject a record that fails. Do not repair it silently.
 
@@ -56,16 +57,6 @@ Question version 1 was a draft and was never used. The decision to keep our own 
   - **Typing:** show `translation`, type `term`.
 - The typing hint is derived from `term`: first character, one `_` for each character in between (spaces included), last character. `take part in` gives `t__________n`.
 - Omit a field that has no value. `audio` and `image` may also be `null`.
-
-## Mapping from the current `words` table
-
-| Column | Contract field |
-|---|---|
-| `term` | `term` |
-| `meaning` | `translation` |
-| `example` | `examples[0].text` (omit `examples` when empty) |
-
-The table does not yet follow this contract: it mixes content with progress and has one card per word.
 
 ## Known defects in the source decks
 
