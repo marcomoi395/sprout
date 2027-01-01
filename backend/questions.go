@@ -2,15 +2,12 @@ package main
 
 import (
 	"context"
-	"crypto/sha256"
-	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"fmt"
 	"os"
 	"strings"
 
-	"github.com/gabriel-vasile/mimetype"
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 )
@@ -195,19 +192,11 @@ func validateQuestionMedia(set questionSet, mediaRoot string) error {
 		if stimulus.Media == nil {
 			continue
 		}
-		content, err := readLocalMedia(mediaRoot, stimulus.Media.Path)
-		if errors.Is(err, os.ErrNotExist) && isQuestionExamplePlaceholder(set, stimulus, *stimulus.Media) {
-			continue
-		}
-		if err != nil {
+		if err := validateLocalMedia(mediaRoot, *stimulus.Media, stimulus.Type); err != nil {
+			if errors.Is(err, os.ErrNotExist) && isQuestionExamplePlaceholder(set, stimulus, *stimulus.Media) {
+				continue
+			}
 			return fmt.Errorf("stimulus media %q: %w", stimulus.Media.Path, err)
-		}
-		digest := sha256.Sum256(content)
-		if got := hex.EncodeToString(digest[:]); got != stimulus.Media.SHA256 {
-			return fmt.Errorf("stimulus media %q has SHA-256 %s, want %s", stimulus.Media.Path, got, stimulus.Media.SHA256)
-		}
-		if got := mimetype.Detect(content).String(); got != stimulus.Media.MediaType {
-			return fmt.Errorf("stimulus media %q has media type %s, want %s", stimulus.Media.Path, got, stimulus.Media.MediaType)
 		}
 	}
 	return nil

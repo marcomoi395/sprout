@@ -129,6 +129,9 @@ func TestSharedEntryValidationAndUpsertPreserveProgress(t *testing.T) {
 	if err := saveSharedEntry(ctx, a.db, []byte(`{"schemaVersion":1,"id":"shared","term":"term","translation":"nghĩa","source":{"collection":"test","license":"CC0-1.0"}}`), t.TempDir()); err != nil {
 		t.Fatal(err)
 	}
+	if err := saveSharedEntry(ctx, a.db, []byte(`{"schemaVersion":1,"id":"restricted","term":"term","translation":"nghĩa","source":{"collection":"test","license":"CC-BY-NC-4.0"}}`), t.TempDir()); err == nil || !strings.Contains(err.Error(), "license") {
+		t.Fatalf("restrictive license was accepted for shared content: %v", err)
+	}
 	var userID int64
 	if err := a.db.QueryRow(ctx, `INSERT INTO users (email, password_hash) VALUES ('learner@example.com', '') RETURNING id`).Scan(&userID); err != nil {
 		t.Fatal(err)
@@ -187,6 +190,17 @@ func TestSharedEntryMediaUsesFileContentAndHash(t *testing.T) {
 	a := newTestApp(t)
 	if err := saveSharedEntry(context.Background(), a.db, record, mediaRoot); err != nil {
 		t.Fatalf("matching local media was rejected: %v", err)
+	}
+	audioRecord, err := json.Marshal(map[string]any{
+		"schemaVersion": 1, "id": "audio-media", "term": "audio", "translation": "âm thanh",
+		"audio":  map[string]string{"path": "media/pixel.dat", "mediaType": "image/png", "sha256": hex.EncodeToString(digest[:])},
+		"source": map[string]string{"collection": "test", "license": "CC0-1.0"},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := saveSharedEntry(context.Background(), a.db, audioRecord, mediaRoot); err == nil || !strings.Contains(err.Error(), "audio") {
+		t.Fatalf("image media was accepted as entry audio: %v", err)
 	}
 	if err := saveSharedEntry(context.Background(), a.db, []byte(strings.Replace(string(record), hex.EncodeToString(digest[:]), strings.Repeat("0", 64), 1)), mediaRoot); err == nil || !strings.Contains(err.Error(), "SHA-256") {
 		t.Fatalf("bad media hash was not rejected: %v", err)
