@@ -1,0 +1,62 @@
+{
+  "schemaVersion": 2,
+  "id": "mybank-t01-q032-034",
+  "exam": "toeic-lr",
+  "part": 3,
+  "source": { "collection": "mybank", "test": 1, "license": "private" },
+  "optionsHidden": false,
+  "stimuli": [
+    {
+      "type": "audio",
+      "media": {
+        "path": "media/t01-032.mp3",
+        "mediaType": "audio/mpeg",
+        "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "transcript": [
+        { "speaker": "W-Am", "text": "Thanks for planning the picnic.", "translation": "Cảm ơn đã tổ chức buổi dã ngoại.", "evidenceFor": [32] },
+        { "speaker": "M-Au", "text": "Sure. I'll send you the pie recipe tonight.", "translation": "Không có gì. Tối nay tôi gửi bạn công thức bánh.", "evidenceFor": [33, 34] }
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "number": 32,
+      "type": "single-choice",
+      "prompt": { "text": "What event does the woman mention?", "translation": "Người phụ nữ nhắc đến sự kiện gì?" },
+      "options": [
+        { "id": "A", "text": "A job fair", "translation": "Hội chợ việc làm" },
+        { "id": "B", "text": "A picnic", "translation": "Buổi dã ngoại" },
+        { "id": "C", "text": "A class", "translation": "Lớp học" },
+        { "id": "D", "text": "A fund-raiser", "translation": "Buổi gây quỹ" }
+      ],
+      "answer": ["B"]
+    },
+    {
+      "number": 33,
+      "type": "single-choice",
+      "prompt": { "text": "What will the man send?" },
+      "options": [
+        { "id": "A", "text": "A recipe" },
+        { "id": "B", "text": "A map" },
+        { "id": "C", "text": "A guest list" },
+        { "id": "D", "text": "A coupon" }
+      ],
+      "answer": ["A"]
+    },
+    {
+      "number": 34,
+      "type": "single-choice",
+      "prompt": { "text": "When will the man send it?" },
+      "options": [
+        { "id": "A", "text": "This morning" },
+        { "id": "B", "text": "At noon" },
+        { "id": "C", "text": "Tonight" },
+        { "id": "D", "text": "Next week" }
+      ],
+      "answer": ["C"],
+      "explanation": "Người đàn ông nói 'tonight'."
+    }
+  ],
+  "tags": []
+}
