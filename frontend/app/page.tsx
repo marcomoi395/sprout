@@ -3,10 +3,10 @@
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { api, type Word } from "./api";
+import { api, type Entry } from "./api";
 
 type Queue = {
-  word: Word | null;
+  entry: Entry | null;
   intervals: Record<string, number> | null; // seconds, keyed by rating
   counts: { new: number; learning: number; review: number };
 };
@@ -46,11 +46,11 @@ export default function ReviewPage() {
   }, []);
 
   async function answer(rating: number) {
-    if (!queue?.word || busy) return;
+    if (!queue?.entry || busy) return;
     setBusy(true);
     setError("");
     try {
-      setQueue(await api<Queue>(`/review/${queue.word.id}`, "POST", { rating }));
+      setQueue(await api<Queue>(`/review/${encodeURIComponent(queue.entry.id)}`, "POST", { rating }));
       setRevealed(false);
     } catch (err) {
       setError((err as Error).message);
@@ -61,7 +61,7 @@ export default function ReviewPage() {
   // Anki's shortcuts: space shows the answer, 1-4 rate it.
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
-      if (e.repeat || e.ctrlKey || e.metaKey || e.altKey || !queue?.word) return;
+      if (e.repeat || e.ctrlKey || e.metaKey || e.altKey || !queue?.entry) return;
       const onControl = e.target instanceof HTMLButtonElement || e.target instanceof HTMLAnchorElement;
       if (!revealed && (e.key === " " || e.key === "Enter") && !onControl) {
         e.preventDefault();
@@ -81,7 +81,7 @@ export default function ReviewPage() {
   );
   if (!queue) return alert || <p>Đang tải…</p>;
 
-  const { word, counts, intervals } = queue;
+  const { entry, counts, intervals } = queue;
   return (
     <div className="flex flex-col gap-6 text-center">
       <p className="flex justify-center gap-4 text-sm text-muted-foreground tabular-nums">
@@ -90,9 +90,9 @@ export default function ReviewPage() {
         <span>Ôn: {counts.review}</span>
       </p>
       {alert}
-      {!word ? (
+      {!entry ? (
         <p>
-          Hết từ cho hôm nay.{" "}
+          Hết mục từ cho hôm nay.{" "}
           <Link href="/words" className="underline">
             Thêm từ mới
           </Link>
@@ -101,17 +101,17 @@ export default function ReviewPage() {
         <>
           <div className="flex min-h-52 flex-col justify-center gap-4 rounded-xl border bg-card p-6 text-card-foreground break-words">
             <h1 lang="en" className="text-4xl font-semibold">
-              {word.term}
+              {entry.term}
             </h1>
             <div aria-live="polite">
               {revealed && (
                 <>
-                  <p className="text-xl">{word.meaning}</p>
-                  {word.example && (
-                    <p lang="en" className="mt-2 italic">
-                      {word.example}
+                  <p className="text-xl">{entry.translation}</p>
+                  {entry.examples?.map(({ text }, index) => (
+                    <p key={index} lang="en" className="mt-2 italic">
+                      {text}
                     </p>
-                  )}
+                  ))}
                 </>
               )}
             </div>

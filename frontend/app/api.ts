@@ -1,10 +1,10 @@
-export type Word = {
-  id: number;
+export type Entry = {
+  schemaVersion: 1;
+  id: string;
   term: string;
-  meaning: string;
-  example: string;
-  state: number; // 0 new, 1 learning, 2 review, 3 relearning
-  due: string;
+  translation: string;
+  examples?: { text: string; translation?: string }[];
+  source: { collection: string };
 };
 
 export class ApiError extends Error {

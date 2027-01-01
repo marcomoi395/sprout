@@ -2,20 +2,18 @@
 
 import { Button } from "@/components/ui/button";
 import { useEffect, useState } from "react";
-import { api, ApiError, type Word } from "../api";
+import { api, ApiError, type Entry } from "../api";
 import { Field } from "../field";
 
-const states = ["Mới", "Đang học", "Ôn tập", "Học lại"];
-
-export default function WordsPage() {
-  const [words, setWords] = useState<Word[]>();
+export default function EntriesPage() {
+  const [entries, setEntries] = useState<Entry[]>();
   const [fields, setFields] = useState<Record<string, string>>({});
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
-    api<Word[]>("/words")
-      .then(setWords)
+    api<Entry[]>("/entries")
+      .then(setEntries)
       .catch((err: Error) => setError(err.message));
   }, []);
 
@@ -26,8 +24,13 @@ export default function WordsPage() {
     setError("");
     setFields({});
     try {
-      const word = await api<Word>("/words", "POST", Object.fromEntries(new FormData(form)));
-      setWords((current) => [word, ...(current ?? [])]);
+      const values = Object.fromEntries(new FormData(form));
+      const entry = await api<Entry>("/entries", "POST", {
+        term: values.term,
+        translation: values.translation,
+        examples: values.example ? [{ text: values.example }] : [],
+      });
+      setEntries((current) => [entry, ...(current ?? [])]);
       form.reset();
       (form.elements.namedItem("term") as HTMLInputElement).focus();
     } catch (err) {
@@ -37,12 +40,12 @@ export default function WordsPage() {
     setBusy(false);
   }
 
-  async function remove({ id, term }: Word) {
+  async function remove({ id, term }: Entry) {
     if (!confirm(`Xoá “${term}” cùng lịch sử ôn tập?`)) return;
     setError("");
     try {
-      await api(`/words/${id}`, "DELETE");
-      setWords((current) => current?.filter((w) => w.id !== id));
+      await api(`/entries/${encodeURIComponent(id)}`, "DELETE");
+      setEntries((current) => current?.filter((entry) => entry.id !== id));
     } catch (err) {
       setError((err as Error).message);
     }
@@ -51,9 +54,9 @@ export default function WordsPage() {
   return (
     <div className="flex flex-col gap-6">
       <form onSubmit={add} className="flex flex-col gap-3">
-        <h1 className="text-2xl font-semibold">Thêm từ</h1>
-        <Field label="Từ tiếng Anh" name="term" required maxLength={200} lang="en" error={fields.term} />
-        <Field label="Nghĩa" name="meaning" required maxLength={1000} error={fields.meaning} />
+        <h1 className="text-2xl font-semibold">Thêm mục từ</h1>
+        <Field label="Từ hoặc cụm từ tiếng Anh" name="term" required maxLength={200} lang="en" error={fields.term} />
+        <Field label="Bản dịch" name="translation" required maxLength={1000} error={fields.translation} />
         <Field label="Ví dụ (không bắt buộc)" name="example" maxLength={1000} lang="en" error={fields.example} />
         <Button type="submit" disabled={busy}>
           Thêm
@@ -64,25 +67,24 @@ export default function WordsPage() {
           {error}
         </p>
       )}
-      {words && (
+      {entries && (
         <section>
-          <h2 className="font-semibold">Danh sách ({words.length})</h2>
+          <h2 className="font-semibold">Danh sách ({entries.length})</h2>
           <ul className="divide-y divide-border">
-            {words.map((word) => (
-              <li key={word.id} className="flex items-center gap-3 py-3">
+            {entries.map((entry) => (
+              <li key={entry.id} className="flex items-center gap-3 py-3">
                 <div className="min-w-0 flex-1 break-words">
                   <p>
                     <span lang="en" className="font-semibold">
-                      {word.term}
+                      {entry.term}
                     </span>{" "}
-                    <span className="text-xs text-muted-foreground">({states[word.state]})</span>
                   </p>
-                  <p className="text-sm">{word.meaning}</p>
+                  <p className="text-sm">{entry.translation}</p>
                 </div>
                 <Button
                   variant="destructive"
-                  onClick={() => remove(word)}
-                  aria-label={`Xoá ${word.term}`}
+                  onClick={() => remove(entry)}
+                  aria-label={`Xoá ${entry.term}`}
                 >
                   Xoá
                 </Button>
