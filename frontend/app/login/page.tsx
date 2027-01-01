@@ -1,5 +1,6 @@
 "use client";
 
+import { Button } from "@/components/ui/button";
 import { useState } from "react";
 import { api, ApiError } from "../api";
 import { Field } from "../field";
@@ -43,27 +44,24 @@ export default function LoginPage() {
         error={fields.password}
       />
       {error && (
-        <p role="alert" className="text-red-700 dark:text-red-400">
+        <p role="alert" className="text-destructive">
           {error}
         </p>
       )}
-      <button
-        disabled={busy}
-        className="cursor-pointer rounded-lg bg-foreground py-2 font-semibold text-background disabled:opacity-50"
-      >
+      <Button type="submit" disabled={busy}>
         {registering ? "Đăng ký" : "Đăng nhập"}
-      </button>
-      <button
+      </Button>
+      <Button
         type="button"
+        variant="link"
         onClick={() => {
           setRegistering(!registering);
           setFields({});
           setError("");
         }}
-        className="cursor-pointer text-sm underline"
       >
         {registering ? "Đã có tài khoản? Đăng nhập" : "Chưa có tài khoản? Đăng ký"}
-      </button>
+      </Button>
     </form>
   );
 }

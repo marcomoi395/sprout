@@ -1,5 +1,6 @@
 "use client";
 
+import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { api, type Word } from "./api";
@@ -11,10 +12,10 @@ type Queue = {
 };
 
 const ratings = [
-  { value: 1, label: "Lại", color: "bg-red-700" },
-  { value: 2, label: "Khó", color: "bg-amber-800" },
-  { value: 3, label: "Được", color: "bg-green-800" },
-  { value: 4, label: "Dễ", color: "bg-blue-700" },
+  { value: 1, label: "Lại", color: "bg-red-700 hover:bg-red-700/85" },
+  { value: 2, label: "Khó", color: "bg-amber-800 hover:bg-amber-800/85" },
+  { value: 3, label: "Được", color: "bg-green-800 hover:bg-green-800/85" },
+  { value: 4, label: "Dễ", color: "bg-blue-700 hover:bg-blue-700/85" },
 ];
 
 function formatInterval(seconds: number) {
@@ -74,7 +75,7 @@ export default function ReviewPage() {
   });
 
   const alert = error && (
-    <p role="alert" className="text-red-700 dark:text-red-400">
+    <p role="alert" className="text-destructive">
       {error}
     </p>
   );
@@ -83,7 +84,7 @@ export default function ReviewPage() {
   const { word, counts, intervals } = queue;
   return (
     <div className="flex flex-col gap-6 text-center">
-      <p className="flex justify-center gap-4 text-sm">
+      <p className="flex justify-center gap-4 text-sm text-muted-foreground tabular-nums">
         <span>Mới: {counts.new}</span>
         <span>Đang học: {counts.learning}</span>
         <span>Ôn: {counts.review}</span>
@@ -98,7 +99,7 @@ export default function ReviewPage() {
         </p>
       ) : (
         <>
-          <div className="flex min-h-52 flex-col justify-center gap-4 rounded-2xl border border-neutral-300 p-6 break-words dark:border-neutral-700">
+          <div className="flex min-h-52 flex-col justify-center gap-4 rounded-xl border bg-card p-6 text-card-foreground break-words">
             <h1 lang="en" className="text-4xl font-semibold">
               {word.term}
             </h1>
@@ -116,24 +117,21 @@ export default function ReviewPage() {
             </div>
           </div>
           {!revealed ? (
-            <button
-              onClick={() => setRevealed(true)}
-              className="cursor-pointer rounded-lg bg-foreground py-3 font-semibold text-background"
-            >
+            <Button onClick={() => setRevealed(true)} className="h-12 text-base">
               Hiện đáp án
-            </button>
+            </Button>
           ) : (
             <div className="grid grid-cols-4 gap-2">
               {ratings.map(({ value, label, color }) => (
-                <button
+                <Button
                   key={value}
                   onClick={() => answer(value)}
                   disabled={busy}
-                  className={`${color} cursor-pointer rounded-lg py-2 text-white disabled:opacity-50`}
+                  className={`${color} h-auto flex-col gap-0 py-2 text-white`}
                 >
                   <span className="block font-semibold">{label}</span>
                   <span className="block text-xs">{formatInterval(intervals![value])}</span>
-                </button>
+                </Button>
               ))}
             </div>
           )}

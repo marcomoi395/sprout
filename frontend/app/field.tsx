@@ -1,3 +1,6 @@
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+
 type Props = React.InputHTMLAttributes<HTMLInputElement> & {
   label: string;
   name: string;
@@ -7,19 +10,14 @@ type Props = React.InputHTMLAttributes<HTMLInputElement> & {
 export function Field({ label, error, ...input }: Props) {
   const errorId = `${input.name}-error`;
   return (
-    <label className="flex flex-col gap-1 text-sm font-semibold">
-      {label}
-      <input
-        {...input}
-        aria-invalid={!!error}
-        aria-describedby={error ? errorId : undefined}
-        className="rounded-lg border border-neutral-400 bg-transparent px-3 py-2 text-base font-normal aria-invalid:border-red-600"
-      />
+    <div className="flex flex-col gap-2">
+      <Label htmlFor={input.name}>{label}</Label>
+      <Input {...input} id={input.name} aria-invalid={!!error} aria-describedby={error ? errorId : undefined} />
       {error && (
-        <span id={errorId} className="font-normal text-red-700 dark:text-red-400">
+        <span id={errorId} className="text-sm text-destructive">
           {error}
         </span>
       )}
-    </label>
+    </div>
   );
 }

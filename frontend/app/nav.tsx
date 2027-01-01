@@ -1,5 +1,6 @@
 "use client";
 
+import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { api } from "./api";
@@ -25,20 +26,20 @@ export function Nav() {
   }
 
   return (
-    <nav className="flex gap-4 border-b border-neutral-300 py-3 dark:border-neutral-700">
+    <nav className="flex items-center gap-4 border-b py-3 text-sm">
       {links.map(({ href, label }) => (
         <Link
           key={href}
           href={href}
           aria-current={pathname === href ? "page" : undefined}
-          className="aria-[current=page]:font-semibold aria-[current=page]:underline"
+          className="text-muted-foreground aria-[current=page]:font-semibold aria-[current=page]:text-foreground aria-[current=page]:underline underline-offset-4"
         >
           {label}
         </Link>
       ))}
-      <button onClick={logout} className="ml-auto cursor-pointer">
+      <Button variant="ghost" size="sm" onClick={logout} className="ml-auto">
         Đăng xuất
-      </button>
+      </Button>
     </nav>
   );
 }
