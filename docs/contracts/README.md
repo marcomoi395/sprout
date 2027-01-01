@@ -4,7 +4,7 @@ These contracts are binding. Any feature that imports, stores, serves or exports
 
 | Content | Current version | Schema | Example |
 |---|---|---|---|
-| **Question set** | 2 | [question.v2.schema.json](question.v2.schema.json) | [example](examples/question.v2.json) |
+| **Question set** | 2 | [question.v2.schema.json](../../backend/contracts/question.v2.schema.json) | [example](examples/question.v2.json) |
 | **Entry** | 1 | [vocabulary.v1.schema.json](../../backend/contracts/vocabulary.v1.schema.json) | [example](examples/vocabulary.v1.json) |
 
 The schema is the source of truth for the shape of a record. This file holds only what the schema cannot express. The zero hashes in the examples are placeholders.
