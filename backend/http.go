@@ -24,9 +24,9 @@ func (a *app) routes() http.Handler {
 	mux.HandleFunc("POST /api/login", a.login)
 	mux.HandleFunc("POST /api/logout", a.logout)
 
-	mux.Handle("GET /api/words", auth.ThenFunc(a.listWords))
-	mux.Handle("POST /api/words", auth.ThenFunc(a.createWord))
-	mux.Handle("DELETE /api/words/{id}", auth.ThenFunc(a.deleteWord))
+	mux.Handle("GET /api/entries", auth.ThenFunc(a.listEntries))
+	mux.Handle("POST /api/entries", auth.ThenFunc(a.createEntry))
+	mux.Handle("DELETE /api/entries/{id}", auth.ThenFunc(a.deleteEntry))
 
 	mux.Handle("GET /api/review", auth.ThenFunc(a.nextReview))
 	mux.Handle("POST /api/review/{id}", auth.ThenFunc(a.answerReview))

@@ -4,7 +4,6 @@ import (
 	"context"
 	"errors"
 	"net/http"
-	"strconv"
 	"time"
 
 	"github.com/jackc/pgx/v5"
@@ -21,8 +20,7 @@ type queueCounts struct {
 }
 
 type reviewQueue struct {
-	Word *word `json:"word"` // null when the day is done
-	// Seconds until the word comes back, per rating (1 again, 2 hard, 3 good, 4 easy).
+	Entry     *entry                `json:"entry"`
 	Intervals map[fsrs.Rating]int64 `json:"intervals"`
 	Counts    queueCounts           `json:"counts"`
 }
@@ -37,7 +35,7 @@ func (a *app) nextReview(w http.ResponseWriter, r *http.Request) {
 }
 
 func (a *app) answerReview(w http.ResponseWriter, r *http.Request) {
-	id, _ := strconv.ParseInt(r.PathValue("id"), 10, 64)
+	id := r.PathValue("id")
 	var in struct {
 		Rating fsrs.Rating `json:"rating" validate:"min=1,max=4"`
 	}
@@ -46,7 +44,7 @@ func (a *app) answerReview(w http.ResponseWriter, r *http.Request) {
 	}
 	err := a.answer(r.Context(), a.userID(r), id, in.Rating, time.Now())
 	if errors.Is(err, pgx.ErrNoRows) {
-		writeError(w, http.StatusNotFound, "Không tìm thấy từ này")
+		writeError(w, http.StatusNotFound, "Không tìm thấy mục từ này")
 		return
 	} else if err != nil {
 		serverError(w, r, err)
@@ -55,9 +53,8 @@ func (a *app) answerReview(w http.ResponseWriter, r *http.Request) {
 	a.nextReview(w, r)
 }
 
-// queue picks the next word in Anki's order: learning steps that are due, then
-// reviews due today, then new words up to the daily limit, then learning steps
-// that are not due yet (at most 10 minutes early with the default FSRS steps).
+// queue picks the next entry in Anki's order: learning steps that are due, then
+// reviews due today, then new entries up to the daily limit, then early learning.
 func (a *app) queue(ctx context.Context, userID int64, now time.Time) (reviewQueue, error) {
 	var q reviewQueue
 	local := now.In(a.location)
@@ -66,36 +63,48 @@ func (a *app) queue(ctx context.Context, userID int64, now time.Time) (reviewQue
 
 	err := a.db.QueryRow(ctx, `
 		SELECT least(
-		           count(*) FILTER (WHERE state = 0),
+		           count(*) FILTER (WHERE p.user_id IS NULL OR p.state = 0),
 		           greatest(0, $4 - (
-		               SELECT count(*) FROM review_logs l JOIN words w ON w.id = l.word_id
-		               WHERE w.user_id = $1 AND l.state = 0 AND l.reviewed_at >= $2))),
-		       count(*) FILTER (WHERE state IN (1, 3)),
-		       count(*) FILTER (WHERE state = 2 AND due < $3)
-		FROM words WHERE user_id = $1`,
+		               SELECT count(*) FROM review_logs l
+		               WHERE l.user_id = $1 AND l.card_type = 'recognition'
+		                 AND l.state = 0 AND l.reviewed_at >= $2))),
+		       count(*) FILTER (WHERE p.state IN (1, 3)),
+		       count(*) FILTER (WHERE p.state = 2 AND p.due < $3)
+		FROM entries e
+		LEFT JOIN progress p ON p.entry_id = e.id AND p.user_id = $1 AND p.card_type = 'recognition'
+		WHERE e.owner_id = $1 OR e.owner_id IS NULL`,
 		userID, dayStart, dayEnd, newPerDay).Scan(&q.Counts.New, &q.Counts.Learning, &q.Counts.Review)
 	if err != nil {
 		return q, err
 	}
 
-	var next word
+	var row entryRow
 	card, err := scanCard(a.db.QueryRow(ctx, `
-		SELECT `+cardColumns+`, id, term, meaning, example FROM words
-		WHERE user_id = $1
-		  AND (state IN (1, 3) OR (state = 2 AND due < $3) OR (state = 0 AND $4))
-		ORDER BY CASE WHEN state IN (1, 3) AND due <= $2 THEN 0
-		              WHEN state = 2 THEN 1
-		              WHEN state = 0 THEN 2
-		              ELSE 3 END, due, id
+		SELECT COALESCE(p.due, $2), COALESCE(p.stability, 0), COALESCE(p.difficulty, 0),
+		       COALESCE(p.scheduled_days, 0), COALESCE(p.reps, 0), COALESCE(p.lapses, 0),
+		       COALESCE(p.state, 0), COALESCE(p.remaining_steps, 0), p.last_review,
+		       e.id, e.term, e.translation, e.examples, e.collection
+		FROM entries e
+		LEFT JOIN progress p ON p.entry_id = e.id AND p.user_id = $1 AND p.card_type = 'recognition'
+		WHERE (e.owner_id = $1 OR e.owner_id IS NULL)
+		  AND (COALESCE(p.state, 0) IN (1, 3)
+		       OR (p.state = 2 AND p.due < $3)
+		       OR ((p.user_id IS NULL OR p.state = 0) AND $4))
+		ORDER BY CASE WHEN p.state IN (1, 3) AND p.due <= $2 THEN 0
+		              WHEN p.state = 2 THEN 1
+		              WHEN p.user_id IS NULL OR p.state = 0 THEN 2
+		              ELSE 3 END,
+		         CASE WHEN p.user_id IS NULL OR p.state = 0 THEN e.position END,
+		         p.due, e.position
 		LIMIT 1`, userID, now, dayEnd, q.Counts.New > 0),
-		&next.ID, &next.Term, &next.Meaning, &next.Example)
+		&row.ID, &row.Term, &row.Translation, &row.Examples, &row.Collection)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return q, nil
 	} else if err != nil {
 		return q, err
 	}
-	next.State, next.Due = card.State, card.Due
-	q.Word = &next
+	content := row.content()
+	q.Entry = &content
 
 	outcomes, err := a.fsrs.Repeat(card, now)
 	if err != nil {
@@ -108,12 +117,23 @@ func (a *app) queue(ctx context.Context, userID int64, now time.Time) (reviewQue
 	return q, nil
 }
 
-// answer reschedules a word and logs the review. It returns pgx.ErrNoRows if
-// the user has no such word.
-func (a *app) answer(ctx context.Context, userID, wordID int64, rating fsrs.Rating, now time.Time) error {
+// answer creates a card's progress on its first answer and logs the old schedule.
+func (a *app) answer(ctx context.Context, userID int64, entryID string, rating fsrs.Rating, now time.Time) error {
 	return pgx.BeginFunc(ctx, a.db, func(tx pgx.Tx) error {
-		card, err := scanCard(tx.QueryRow(ctx,
-			`SELECT `+cardColumns+` FROM words WHERE id = $1 AND user_id = $2 FOR UPDATE`, wordID, userID))
+		if _, err := tx.Exec(ctx, `
+			INSERT INTO progress (user_id, entry_id, card_type)
+			SELECT $1, id, 'recognition' FROM entries
+			WHERE id = $2 AND (owner_id = $1 OR owner_id IS NULL)
+			ON CONFLICT (user_id, entry_id, card_type) DO NOTHING`, userID, entryID); err != nil {
+			return err
+		}
+		card, err := scanCard(tx.QueryRow(ctx, `
+			SELECT p.due, p.stability, p.difficulty, p.scheduled_days, p.reps, p.lapses,
+			       p.state, p.remaining_steps, p.last_review
+			FROM progress p JOIN entries e ON e.id = p.entry_id
+			WHERE p.user_id = $1 AND p.entry_id = $2 AND p.card_type = 'recognition'
+			  AND (e.owner_id = $1 OR e.owner_id IS NULL)
+			FOR UPDATE OF p`, userID, entryID))
 		if err != nil {
 			return err
 		}
@@ -124,28 +144,26 @@ func (a *app) answer(ctx context.Context, userID, wordID int64, rating fsrs.Rati
 
 		c := result.Card
 		if _, err := tx.Exec(ctx, `
-			UPDATE words SET due = $2, stability = $3, difficulty = $4, scheduled_days = $5, reps = $6,
-			                 lapses = $7, state = $8, remaining_steps = $9, last_review = $10
-			WHERE id = $1`,
-			wordID, c.Due, c.Stability, c.Difficulty, c.ScheduledDays, c.Reps,
-			c.Lapses, c.State, c.RemainingSteps, c.LastReview); err != nil {
+			UPDATE progress SET due = $4, stability = $5, difficulty = $6, scheduled_days = $7,
+			                    reps = $8, lapses = $9, state = $10, remaining_steps = $11, last_review = $12
+			WHERE user_id = $1 AND entry_id = $2 AND card_type = $3`,
+			userID, entryID, "recognition", c.Due, c.Stability, c.Difficulty, c.ScheduledDays,
+			c.Reps, c.Lapses, c.State, c.RemainingSteps, c.LastReview); err != nil {
 			return err
 		}
 
 		l := result.ReviewLog
 		_, err = tx.Exec(ctx, `
-			INSERT INTO review_logs (word_id, rating, state, due, stability, difficulty,
+			INSERT INTO review_logs (user_id, entry_id, card_type, rating, state, due, stability, difficulty,
 			                         scheduled_days, remaining_steps, reviewed_at)
-			VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)`,
-			wordID, l.Rating, l.State, l.Due, l.Stability, l.Difficulty,
+			VALUES ($1, $2, 'recognition', $3, $4, $5, $6, $7, $8, $9, $10)`,
+			userID, entryID, l.Rating, l.State, l.Due, l.Stability, l.Difficulty,
 			l.ScheduledDays, l.RemainingSteps, l.Review)
 		return err
 	})
 }
 
-const cardColumns = `due, stability, difficulty, scheduled_days, reps, lapses, state, remaining_steps, last_review`
-
-// scanCard reads cardColumns, then any further columns into extra.
+// scanCard reads the FSRS fields first, then any further columns into extra.
 func scanCard(row pgx.Row, extra ...any) (fsrs.Card, error) {
 	var c fsrs.Card
 	var lastReview *time.Time
